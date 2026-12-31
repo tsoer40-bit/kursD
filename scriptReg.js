@@ -64,24 +64,14 @@ async function handleLogin() {
     hideMessage();
 
     try {
-        // Запрос к GitHub Gist API
-        const response = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+        // Запрос к GitHub Gist (raw, без лимита API)
+        const response = await fetch(`https://gist.githubusercontent.com/tsoer40-bit/${GIST_ID}/raw/${GIST_FILENAME}`);
         
         if (!response.ok) {
             throw new Error(`Ошибка HTTP: ${response.status}`);
         }
         
-        const gistData = await response.json();
-        
-        // Получаем содержимое файла
-        const fileContent = gistData.files[GIST_FILENAME];
-        
-        if (!fileContent) {
-            throw new Error(`Файл ${GIST_FILENAME} не найден в Gist`);
-        }
-        
-        // Содержимое файла разбиваем на строки
-        const content = fileContent.content;
+        const content = await response.text();
         const lines = content.split('\n')
             .map(line => line.trim())
             .filter(line => line.length > 0);

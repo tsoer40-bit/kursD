@@ -57,19 +57,12 @@ function validateAccess() {
 
 async function checkGistAccess(surname) {
     try {
-        const response = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+        const response = await fetch(`https://gist.githubusercontent.com/tsoer40-bit/${GIST_ID}/raw/${GIST_FILENAME}`);
         if (!response.ok) {
             throw new Error('Ошибка загрузки Gist');
         }
         
-        const gistData = await response.json();
-        const fileContent = gistData.files[GIST_FILENAME];
-        
-        if (!fileContent) {
-            throw new Error('Файл не найден');
-        }
-        
-        const lines = fileContent.content.split('\n')
+        const lines = (await response.text()).split('\n')
             .map(line => line.trim())
             .filter(line => line.length > 0);
         
